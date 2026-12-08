@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[test]"
+      - run: python -m pytest -q
+
+  installed:
+    name: installed package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --upgrade pip
+      # A plain install, not editable: this is what a user gets, so it is the one that shows a data file left out.
+      - run: python -m pip install .
+      - run: nzcaseparse --help
+      - name: Packaged data files are present
+        run: >
+          python -c "from importlib import resources;
+          names = ['judgment.schema.json', 'supported_ranges.json', 'calibration_baseline.json', 'known_exceptions.json', 'manual_review.json'];
+          missing = [n for n in names if not resources.files('nzcaseparse').joinpath('data', n).is_file()];
+          assert not missing, missing"

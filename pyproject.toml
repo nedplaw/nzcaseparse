@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nzcaseparse"
+dynamic = ["version"]
+description = "Deterministic parser for New Zealand Supreme Court, Court of Appeal and High Court judgment PDFs."
+requires-python = ">=3.10"
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Nathan Pinder", email = "nathan.pinder@defy.ca" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing",
+]
+dependencies = ["pymupdf>=1.28,<2"]
+
+[project.urls]
+Repository = "https://github.com/nedplaw/nzcaseparse"
+Issues = "https://github.com/nedplaw/nzcaseparse/issues"
+
+[project.scripts]
+nzcaseparse = "nzcaseparse.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest", "markdown-it-py", "jsonschema"]
+
+[tool.setuptools.dynamic]
+version = {attr = "nzcaseparse._version.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["nzcaseparse*"]
+
+[tool.setuptools.package-data]
+nzcaseparse = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

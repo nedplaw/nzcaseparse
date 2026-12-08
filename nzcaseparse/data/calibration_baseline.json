@@ -1,0 +1,21 @@
+{
+  "n": 5257,
+  "body_size": {
+    "min": 10.7,
+    "max": 12.0,
+    "mean": 11.999,
+    "stdev": 0.023
+  },
+  "apparatus_ceiling": {
+    "min": 9.84,
+    "max": 11.04,
+    "mean": 11.039,
+    "stdev": 0.021
+  },
+  "superscript_ceiling": {
+    "min": 8.02,
+    "max": 9.0,
+    "mean": 9.0,
+    "stdev": 0.017
+  }
+}

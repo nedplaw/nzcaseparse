@@ -1,0 +1,404 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/nedplaw/nzcaseparse/nzcaseparse/data/judgment.schema.json",
+ "title": "nzcaseparse result",
+ "description": "What parse_pdf returns, and so what judgment.boxes.json holds. judgment.json is the same document with every box key and the page sizes removed, so every box key is optional here. An unsupported file is the stub: the three source keys and verification only.",
+ "anyOf": [{"$ref": "#/$defs/stub"}, {"$ref": "#/$defs/result"}],
+ "$defs": {
+  "box": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+  "nullable_box": {"anyOf": [{"$ref": "#/$defs/box"}, {"type": "null"}]},
+  "page_box": {
+   "type": "object",
+   "required": ["page"],
+   "properties": {"page": {"type": "integer"}, "bbox": {"$ref": "#/$defs/box"}},
+   "additionalProperties": false
+  },
+  "style_run": {
+   "type": "object",
+   "required": ["text"],
+   "properties": {
+    "text": {"type": "string"},
+    "start": {"type": "integer"},
+    "end": {"type": "integer"},
+    "boxes": {"type": "array", "items": {"$ref": "#/$defs/page_box"}}
+   },
+   "additionalProperties": false
+  },
+  "strings": {"type": "array", "items": {"type": "string"}},
+  "source_text": {
+   "type": "object",
+   "required": ["text"],
+   "properties": {
+    "text": {"type": "string"},
+    "page": {"type": "integer"},
+    "bbox": {"$ref": "#/$defs/box"},
+    "italic_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}},
+    "bold_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}}
+   },
+   "additionalProperties": false
+  },
+  "preamble_block": {
+   "type": "object",
+   "required": ["text"],
+   "properties": {
+    "text": {"type": "string"},
+    "boxes": {"type": "array", "items": {"$ref": "#/$defs/page_box"}},
+    "italic_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}},
+    "bold_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}}
+   },
+   "additionalProperties": false
+  },
+  "calibration": {
+   "type": "object",
+   "required": ["body_size", "apparatus_ceiling", "superscript_ceiling"],
+   "properties": {
+    "body_size": {"type": "number"},
+    "apparatus_ceiling": {"type": "number"},
+    "superscript_ceiling": {"type": "number"}
+   },
+   "additionalProperties": false
+  },
+  "page_size": {
+   "type": "object",
+   "required": ["page", "width", "height"],
+   "properties": {"page": {"type": "integer"}, "width": {"type": "number"}, "height": {"type": "number"}},
+   "additionalProperties": false
+  },
+  "provenance_entry": {
+   "type": "object",
+   "properties": {
+    "page": {"type": "integer"},
+    "bbox": {"$ref": "#/$defs/box"},
+    "boxes": {"type": "array", "items": {"$ref": "#/$defs/page_box"}},
+    "raw": {"type": "string"},
+    "italic_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}},
+    "bold_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}}
+   },
+   "additionalProperties": false
+  },
+  "party": {
+   "type": "object",
+   "required": ["name", "role"],
+   "properties": {"name": {"type": "string"}, "role": {"type": "string"}, "role_inferred": {"type": "boolean"},
+                  "role_backfilled": {"type": "boolean"}, "connector": {"type": "string"}},
+   "additionalProperties": false
+  },
+  "party_block": {
+   "type": "object",
+   "required": ["file_number", "parties", "page"],
+   "properties": {
+    "file_number": {"$ref": "#/$defs/strings"},
+    "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}},
+    "page": {"type": "integer"},
+    "bbox": {"$ref": "#/$defs/box"},
+    "boxes": {"type": "array", "items": {"$ref": "#/$defs/page_box"}},
+    "file_number_bbox": {"$ref": "#/$defs/box"},
+    "file_number_boxes": {"type": "array", "items": {"$ref": "#/$defs/page_box"}}
+   },
+   "additionalProperties": false
+  },
+  "toc_entry": {
+   "type": "object",
+   "required": ["heading"],
+   "properties": {
+    "heading": {"type": "string"},
+    "paragraph": {"type": ["string", "null"]},
+    "page": {"type": "integer"},
+    "bbox": {"$ref": "#/$defs/box"},
+    "italic_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}},
+    "bold_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}}
+   },
+   "additionalProperties": false
+  },
+  "reasons_block": {
+   "type": "object",
+   "properties": {
+    "heading": {"type": ["string", "null"]},
+    "judges": {"$ref": "#/$defs/strings"},
+    "given_by": {"$ref": "#/$defs/strings"},
+    "given_by_page": {"type": ["integer", "null"]},
+    "given_by_bbox": {"$ref": "#/$defs/nullable_box"},
+    "annotation": {"type": "string"},
+    "page": {"type": ["integer", "null"]},
+    "bbox": {"anyOf": [{"$ref": "#/$defs/box"}, {"type": "null"}]},
+    "synthetic": {"type": "boolean"},
+    "start_paragraph": {"type": ["string", "null"]},
+    "table_of_contents": {"type": "array", "items": {"$ref": "#/$defs/toc_entry"}}
+   },
+   "additionalProperties": false
+  },
+  "reasons_index_entry": {
+   "type": "object",
+   "required": ["judges", "start_paragraph"],
+   "properties": {
+    "judges": {"$ref": "#/$defs/strings"},
+    "start_paragraph": {"type": "string"},
+    "page": {"type": "integer"},
+    "bbox": {"$ref": "#/$defs/box"},
+    "text": {"type": "string"},
+    "heading": {"$ref": "#/$defs/strings"}
+   },
+   "additionalProperties": false
+  },
+  "metadata": {
+   "type": "object",
+   "required": ["provenance", "unverified"],
+   "properties": {
+    "court": {"type": "string"},
+    "court_reo": {"type": "string"},
+    "registry": {"type": "string"},
+    "registry_reo": {"type": "string"},
+    "editorial_note": {"type": "string"},
+    "hearing_place": {"type": "string"},
+    "file_number": {"$ref": "#/$defs/strings"},
+    "neutral_citation": {"type": "string"},
+    "parties": {"type": "array", "items": {"$ref": "#/$defs/party"}},
+    "party_blocks": {"type": "array", "items": {"$ref": "#/$defs/party_block"}},
+    "matter": {"type": "string"},
+    "intituling_heading": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": ["label", "text"],
+      "properties": {"label": {"type": "string"}, "text": {"type": "string"}},
+      "additionalProperties": false
+     }
+    },
+    "coram": {"$ref": "#/$defs/strings"},
+    "coram_note": {"type": "string"},
+    "hearing_date": {"type": "string"},
+    "judgment_date": {"type": "string"},
+    "judgment_time": {"type": "string"},
+    "on_the_papers": {"type": "boolean"},
+    "counsel": {"$ref": "#/$defs/strings"},
+    "labels": {
+     "type": "object",
+     "propertyNames": {"enum": ["hearing_date", "coram", "counsel", "judgment_date"]},
+     "additionalProperties": {"type": "string"}
+    },
+    "closing_counsel": {"$ref": "#/$defs/strings"},
+    "other_labels": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": ["label", "value"],
+      "properties": {
+       "label": {"type": "string"},
+       "value": {"type": "string"},
+       "page": {"type": "integer"},
+       "bbox": {"$ref": "#/$defs/box"}
+      },
+      "additionalProperties": false
+     }
+    },
+    "judgment_type": {"enum": ["court", "individual"]},
+    "given_by": {"type": "string"},
+    "disposition_heading": {"type": "string"},
+    "order_banner": {"type": "string"},
+    "delivery_notice": {"type": "string"},
+    "judge_sign_off": {"type": "string"},
+    "footer": {"type": "string"},
+    "suppression_banner": {"type": "string"},
+    "suppression_banners": {"type": "array", "items": {"$ref": "#/$defs/source_text"}},
+    "table_of_contents": {"type": "array", "items": {"$ref": "#/$defs/toc_entry"}},
+    "reasons_index": {"type": "array", "items": {"$ref": "#/$defs/reasons_index_entry"}},
+    "summary_of_reasons_heading": {
+     "type": "object",
+     "required": ["heading"],
+     "properties": {"heading": {"type": "string"}, "given_by": {"type": ["string", "null"]}},
+     "additionalProperties": false
+    },
+    "reasons": {"type": "array", "items": {"$ref": "#/$defs/reasons_block"}},
+    "solicitors": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": ["firm or name"],
+      "properties": {"firm or name": {"type": "string"}, "for": {"type": ["string", "null"]}},
+      "additionalProperties": false
+     }
+    },
+    "copy_to": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": ["firm or name"],
+      "properties": {"firm or name": {"type": "string"}, "for": {"type": ["string", "null"]}},
+      "additionalProperties": false
+     }
+    },
+    "provenance": {"type": "object", "additionalProperties": {"$ref": "#/$defs/provenance_entry"}},
+    "unverified": {"$ref": "#/$defs/strings"}
+   },
+   "additionalProperties": false
+  },
+  "paragraph": {
+   "type": "object",
+   "required": ["number", "pages", "text", "marker_ids", "quotes"],
+   "properties": {
+    "number": {"type": "string"},
+    "printed_number": {"type": "string"},
+    "number_source": {"const": "image"},
+    "synthetic": {"const": true},
+    "pages": {"type": "array", "items": {"type": "integer"}},
+    "boxes": {"type": "array", "items": {"$ref": "#/$defs/page_box"}},
+    "text": {"type": "string"},
+    "marker_ids": {"$ref": "#/$defs/strings"},
+    "quotes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+       "text": {"type": "string"},
+       "boxes": {"type": "array", "items": {"$ref": "#/$defs/page_box"}},
+       "italic_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}},
+       "bold_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}}
+      },
+      "additionalProperties": false
+     }
+    },
+    "italic_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}},
+    "bold_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}}
+   },
+   "additionalProperties": false
+  },
+  "heading": {
+   "type": "object",
+   "required": ["text", "page", "before_paragraph"],
+   "properties": {
+    "text": {"type": "string"},
+    "page": {"type": "integer"},
+    "bbox": {"$ref": "#/$defs/nullable_box"},
+    "before_paragraph": {"type": ["string", "null"]},
+    "italic_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}},
+    "bold_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}}
+   },
+   "additionalProperties": false
+  },
+  "footnote_marker": {
+   "type": "object",
+   "required": ["id", "number", "page", "anchor_text", "paragraph", "char_offset"],
+   "properties": {
+    "id": {"type": "string"},
+    "number": {"type": "integer"},
+    "page": {"type": "integer"},
+    "marker_bbox": {"$ref": "#/$defs/nullable_box"},
+    "anchor_bbox": {"$ref": "#/$defs/nullable_box"},
+    "anchor_text": {"type": ["string", "null"]},
+    "paragraph": {"type": ["string", "null"]},
+    "char_offset": {"type": ["integer", "null"]}
+   },
+   "additionalProperties": false
+  },
+  "footnote": {
+   "type": "object",
+   "required": ["number", "page", "text", "spans_pages", "referenced_by"],
+   "properties": {
+    "number": {"type": "integer"},
+    "page": {"type": "integer"},
+    "bbox": {"$ref": "#/$defs/nullable_box"},
+    "line_boxes": {"type": "array", "items": {"$ref": "#/$defs/nullable_box"}},
+    "text": {"type": "string"},
+    "spans_pages": {"type": "array", "items": {"type": "integer"}},
+    "referenced_by": {"$ref": "#/$defs/strings"},
+    "boxes": {"type": "array", "items": {"$ref": "#/$defs/page_box"}},
+    "italic_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}},
+    "bold_runs": {"type": "array", "items": {"$ref": "#/$defs/style_run"}}
+   },
+   "additionalProperties": false
+  },
+  "appendix": {
+   "type": "object",
+   "required": ["title", "numbered", "paragraphs", "text", "pages"],
+   "properties": {
+    "title": {"type": "string"},
+    "numbered": {"type": "boolean"},
+    "paragraphs": {"$ref": "#/$defs/strings"},
+    "text": {"type": "string"},
+    "pages": {"type": "array", "items": {"type": "integer"}},
+    "boxes": {"type": "array", "items": {"$ref": "#/$defs/page_box"}}
+   },
+   "additionalProperties": false
+  },
+  "removed": {
+   "type": "object",
+   "required": ["page", "text", "reason"],
+   "properties": {
+    "page": {"type": "integer"},
+    "bbox": {"$ref": "#/$defs/box"},
+    "text": {"type": "string"},
+    "reason": {"type": "string"}
+   },
+   "additionalProperties": false
+  },
+  "finding": {
+   "type": "object",
+   "required": ["check", "code", "message"],
+   "properties": {
+    "check": {"type": "string"},
+    "code": {"type": "string"},
+    "message": {"type": "string"},
+    "page": {"type": "integer"},
+    "bbox": {"$ref": "#/$defs/box"}
+   },
+   "additionalProperties": false
+  },
+  "verification": {
+   "type": "object",
+   "required": ["status", "tier", "checks", "reasons", "notes", "nzcaseparse_version", "schema_version"],
+   "properties": {
+    "status": {"enum": ["verified", "checks_passed", "flagged", "unsupported"]},
+    "tier": {"enum": ["supported", "experimental", "unmeasured", "unsupported"]},
+    "checks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": ["name", "passed"],
+      "properties": {"name": {"type": "string"}, "passed": {"type": "boolean"}},
+      "additionalProperties": false
+     }
+    },
+    "reasons": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "notes": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "manual_review": {"type": "string"},
+    "nzcaseparse_version": {"type": "string"},
+    "schema_version": {"type": "string"}
+   },
+   "additionalProperties": false
+  },
+  "stub": {
+   "type": "object",
+   "required": ["source", "source_site", "source_url", "verification"],
+   "properties": {
+    "source": {"type": "string"},
+    "source_site": {"type": ["string", "null"]},
+    "source_url": {"type": ["string", "null"]},
+    "verification": {"$ref": "#/$defs/verification"}
+   },
+   "additionalProperties": false
+  },
+  "result": {
+   "type": "object",
+   "required": ["source", "source_site", "source_url", "calibration", "metadata", "preamble", "paragraphs", "headings", "footnote_markers",
+                "footnotes", "appendices", "removed", "verification"],
+   "properties": {
+    "source": {"type": "string"},
+    "source_site": {"type": ["string", "null"]},
+    "source_url": {"type": ["string", "null"]},
+    "calibration": {"$ref": "#/$defs/calibration"},
+    "pages": {"type": "array", "items": {"$ref": "#/$defs/page_size"}},
+    "metadata": {"$ref": "#/$defs/metadata"},
+    "preamble": {"type": "array", "items": {"$ref": "#/$defs/preamble_block"}},
+    "paragraphs": {"type": "array", "items": {"$ref": "#/$defs/paragraph"}},
+    "headings": {"type": "array", "items": {"$ref": "#/$defs/heading"}},
+    "footnote_markers": {"type": "array", "items": {"$ref": "#/$defs/footnote_marker"}},
+    "footnotes": {"type": "array", "items": {"$ref": "#/$defs/footnote"}},
+    "appendices": {"type": "array", "items": {"$ref": "#/$defs/appendix"}},
+    "removed": {"type": "array", "items": {"$ref": "#/$defs/removed"}},
+    "verification": {"$ref": "#/$defs/verification"}
+   },
+   "additionalProperties": false
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+  "_comment": "First matching range wins: list narrower ranges before broad ones. `basis` says why a range has its tier. sample_size, errors, measured_version and includes_development_cases come from an accuracy sample; a result reads `verified` only where tier is supported and sample_size is above 0.",
+  "ranges": [
+    {
+      "court": "NZSC",
+      "from": "2005-01-01",
+      "to": null,
+      "tier": "supported",
+      "sample_size": 0,
+      "errors": 0,
+      "measured_version": null,
+      "includes_development_cases": null,
+      "basis": "Maintainer's decision. Accuracy not yet measured."
+    },
+    {
+      "court": "NZCA",
+      "from": "2003-01-01",
+      "to": null,
+      "tier": "supported",
+      "sample_size": 0,
+      "errors": 0,
+      "measured_version": null,
+      "includes_development_cases": null,
+      "basis": "Maintainer's decision. Accuracy not yet measured."
+    },
+    {
+      "court": "NZHC",
+      "from": "2012-01-01",
+      "to": null,
+      "tier": "experimental",
+      "sample_size": 0,
+      "errors": 0,
+      "measured_version": null,
+      "includes_development_cases": null,
+      "basis": "Accuracy not yet measured."
+    }
+  ]
+}
